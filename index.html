@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>驱动系统NVH 知识挑战赛 | 异响大闯关</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #1a2a3a 0%, #0e1a24 100%);
+            color: #f0f4fa;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* 头部区域 生动活泼 */
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(4px);
+            border-radius: 80px 80px 60px 60px;
+            padding: 1.8rem 1rem;
+            border-bottom: 3px solid #f4b942;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #FFE6B0, #FFB347);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .hero h1 span {
+            font-size: 2.4rem;
+        }
+
+        .hero p {
+            margin-top: 12px;
+            font-size: 1rem;
+            color: #cfdee9;
+            background: rgba(0,0,0,0.3);
+            display: inline-block;
+            padding: 5px 18px;
+            border-radius: 40px;
+            backdrop-filter: blur(2px);
+        }
+
+        /* 得分面板 */
+        .score-panel {
+            background: #0f212e;
+            border-radius: 50px;
+            padding: 12px 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 215, 120, 0.4);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+        }
+
+        .score-box {
+            background: #00000066;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.4rem;
+            color: #FFD966;
+        }
+
+        .score-box span {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-right: 6px;
+            color: #f5b042;
+        }
+
+        .reset-btn {
+            background: linear-gradient(95deg, #2c3e4e, #1e2f3a);
+            border: none;
+            color: #FFE0A3;
+            font-weight: 600;
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .reset-btn:hover {
+            background: linear-gradient(95deg, #3f5568, #2a3e4b);
+            transform: scale(0.97);
+            color: #FFD966;
+        }
+
+        /* 卡片列表 */
+        .questions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .card {
+            background: rgba(25, 40, 50, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 42px;
+            padding: 1.4rem 1.8rem;
+            border: 1px solid rgba(255, 200, 110, 0.3);
+            transition: all 0.2s;
+            box-shadow: 0 12px 25px -10px rgba(0,0,0,0.4);
+        }
+
+        .card:hover {
+            border-color: rgba(255, 190, 70, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .question-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .q-num {
+            background: #f4b942;
+            color: #1e2f2f;
+            width: 32px;
+            height: 32px;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .q-text {
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        /* 选项区域 */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 1.2rem 0 1rem 0;
+            padding-left: 8px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 10px 16px;
+            border-radius: 60px;
+            transition: all 0.15s;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 200, 0.1);
+        }
+
+        .option:hover {
+            background: rgba(244, 185, 66, 0.2);
+            border-color: #f4b94280;
+        }
+
+        input[type="radio"] {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #c0cfd9;
+            border-radius: 50%;
+            margin: 0;
+            position: relative;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+
+        input[type="radio"]:checked {
+            border-color: #f4b942;
+            background-color: #f4b942;
+            box-shadow: inset 0 0 0 3px #1e2f2f;
+        }
+
+        .option-text {
+            font-size: 0.96rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            flex: 1;
+        }
+
+        /* 反馈区域 */
+        .feedback {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 28px;
+            font-size: 0.85rem;
+            background: #0f1a21d9;
+            border-left: 6px solid #f4b942;
+            transition: 0.2s;
+            color: #eaf4ff;
+        }
+
+        .feedback.correct {
+            border-left-color: #2ecc71;
+            background: #1e3a2e55;
+        }
+
+        .feedback.wrong {
+            border-left-color: #e67e22;
+            background: #3e2a1e55;
+        }
+
+        .feedback i {
+            font-style: normal;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        hr {
+            margin: 16px 0 8px;
+            border-color: #3e5a6b;
+        }
+
+        /* 底部趣味语 */
+        .footer-note {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            font-style: italic;
+            padding: 12px;
+        }
+
+        @media (max-width: 620px) {
+            body {
+                padding: 1rem;
+            }
+            .card {
+                padding: 1rem 1.2rem;
+            }
+            .hero h1 {
+                font-size: 1.6rem;
+            }
+            .option-text {
+                font-size: 0.85rem;
+            }
+            .score-box {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>
+            <span>⚡🔧</span> 驱动系统NVH 知识挑战赛 <span>🎧🚗</span>
+        </h1>
+        <p>🎤 从“呜～呜～”到“咯噔咯噔” | 异响侦探大乱斗</p>
+    </div>
+
+    <div class="score-panel">
+        <div class="score-box">
+            🏆 得分 · <span id="scoreCount">0</span> / <span id="totalCount">10</span>
+        </div>
+        <button class="reset-btn" id="resetQuizBtn">🔄 重置挑战 &nbsp; ✨</button>
+    </div>
+
+    <div id="quizContainer" class="questions-grid"></div>
+    <div class="footer-note">
+        💡 点击任意选项，立刻解锁解析 + 涨知识！<br>
+        🧠 BSR ≠ 葡萄酒噪声，Whine 才是啸叫～
+    </div>
+</div>
+
+<script>
+    // ---------- 趣味题库 (10道驱动系统NVH) ----------
+    const QUIZ_DATA = [
+        {
+            id: 1,
+            text: "纯电车低速行驶时，车外会发出一种“呜～呜～”的电子提示音，它被称为：",
+            options: [
+                { letter: "A", text: "电机啸叫（Motor Whine）" },
+                { letter: "B", text: "行人警示音（AVAS）" },
+                { letter: "C", text: "主动降噪（ANC）" },
+                { letter: "D", text: "差速器撞击声" }
+            ],
+            correct: "B",
+            explanation: "🎓 AVAS (Acoustic Vehicle Alerting System) 是法规强制要求，车速<20km/h时提醒行人。真正的“电机啸叫”属于 NVH 问题，别搞混啦！"
+        },
+        {
+            id: 2,
+            text: "当您急加速时，听到发动机舱传来连续、尖锐且随转速升高的“咻——”声，很可能是：",
+            options: [
+                { letter: "A", text: "正时链条打滑" },
+                { letter: "B", text: "涡轮增压器 whine" },
+                { letter: "C", text: "气门弹簧共振" },
+                { letter: "D", text: "水泵轴承 rattle" }
+            ],
+            correct: "B",
+            explanation: "🎓 涡轮增压器叶片每分钟十几万转，产生的 whine 是高频尖叫。如果忽然变刺耳，可能是轴承磨损，正常时也可以理解为“性能交响乐”🎶"
+        },
+        {
+            id: 3,
+            text: "“Buzz, Squeak, Rattle” 中的 Rattle 更贴近下面哪个中文描述？",
+            options: [
+                { letter: "A", text: "连续“嗡嗡”共振" },
+                { letter: "B", text: "间歇性“吱吱”摩擦" },
+                { letter: "C", text: "不规则“咔哒/哐当”撞击" },
+                { letter: "D", text: "沉闷“咚咚”鼓声" }
+            ],
+            correct: "C",
+            explanation: "🎓 Rattle = 松动的部件互相撞击，像“咔哒哒”。Buzz 是自嗨共振，Squeak 是互相摩擦，Rattle 是零件在“打架”⚒️"
+        },
+        {
+            id: 4,
+            text: "后驱或四驱车在 40–70 km/h 匀速行驶时，后排地板下传来稳定的“呜—”声，车速越快音调越高。这是典型的：",
+            options: [
+                { letter: "A", text: "轮胎空腔共振" },
+                { letter: "B", text: "差速器 whine" },
+                { letter: "C", text: "传动轴万向节 squeak" },
+                { letter: "D", text: "排气管 buzz" }
+            ],
+            correct: "B",
+            explanation: "🎓 差速器齿轮啮合不良会产生齿轮 whine，频率随车速变化，像“跑调的高音”。需要检查齿轮油或间隙。"
+        },
+        {
+            id: 5,
+            text: "电动车低速滑行或倒车时，出现一种类似“外星飞船”的电磁高频声，这通常来自：",
+            options: [
+                { letter: "A", text: "减速器齿轮 rattle" },
+                { letter: "B", text: "电机控制器开关频率 (PWM) 产生的 whine" },
+                { letter: "C", text: "电池冷却泵 buzz" },
+                { letter: "D", text: "刹车真空泵 squeak" }
+            ],
+            correct: "B",
+            explanation: "🎓 电机控制器 IGBT/MOSFET 高频 PWM 开关，让定子线圈发声，很多车友戏称“电动车唱歌”。只要不太吵，属于正常电磁噪声 🎤"
+        },
+        {
+            id: 6,
+            text: "冬天冷启动后挂 D 挡，底盘传来“咔咔”几声，之后消失。最有可能是：",
+            options: [
+                { letter: "A", text: "变速箱同步器 rattle" },
+                { letter: "B", text: "发动机爆震敲缸" },
+                { letter: "C", text: "差速器齿轮间隙撞击" },
+                { letter: "D", text: "三元催化热膨胀 buzz" }
+            ],
+            correct: "C",
+            explanation: "🎓 冷车时变速箱油粘度高，驱动桥齿轮间隙在扭矩突变时撞击发出短促响声 (backlash rattle)。油温上来就消失，属于机械睡醒伸懒腰🦴"
+        },
+        {
+            id: 7,
+            text: "哪一项 **不是** 纯电驱动系统常见的 BSR 异响来源？",
+            options: [
+                { letter: "A", text: "减速器齿轮 whine" },
+                { letter: "B", text: "高压线束与车身支架之间的 squeak" },
+                { letter: "C", text: "发动机活塞敲缸" },
+                { letter: "D", text: "电机定子与壳体之间的 rattle（松动）" }
+            ],
+            correct: "C",
+            explanation: "🎓 纯电车没有发动机，活塞敲缸是燃油车专属！其他都是电驱NVH的“常客”，高压线束固定不好也可能squeak。"
+        },
+        {
+            id: 8,
+            text: "当车辆在粗糙沥青路面上慢速转弯时，从前轮附近传来“咯噔咯噔”的弹性撞击声，且随方向盘角度增大而变密。这最符合哪种描述？",
+            options: [
+                { letter: "A", text: "球笼式万向节磨损 → 转向时的 rattle/click" },
+                { letter: "B", text: "刹车片浮动销 squeak" },
+                { letter: "C", text: "减震器塔顶 buzz" },
+                { letter: "D", text: "变速箱差速器外壳 whine" }
+            ],
+            correct: "A",
+            explanation: "🎓 外球笼磨损后，钢珠在轨道里“跳舞”，转弯时产生有节奏的 clicking rattle。记住口诀：直行安静，转弯响 → 检查球笼🔧"
+        },
+        {
+            id: 9,
+            text: "关于 **BSR** 的工程描述，哪一项是正确的？",
+            options: [
+                { letter: "A", text: "BSR 只存在于内饰件，与驱动系统无关" },
+                { letter: "B", text: "Squeak 通常需要两个表面之间的相对滑动" },
+                { letter: "C", text: "Buzz 只能由气蚀引起，与结构无关" },
+                { letter: "D", text: "Rattle 一定伴随金属磨损粉" }
+            ],
+            correct: "B",
+            explanation: "🎓 Squeak 核心机理是粘滑效应 (stick-slip)，需要两个接触面相对滑动（例如橡胶衬套与金属）。驱动系统里半轴防尘套摩擦也可能 squeak。"
+        },
+        {
+            id: 10,
+            text: "某混动车型在发动机介入瞬间，车内听到一声短暂沉闷的“咚”伴随车身振动。这属于哪种NVH现象？",
+            options: [
+                { letter: "A", text: "发动机 start-up shake + clunk" },
+                { letter: "B", text: "变速箱齿轮 whine" },
+                { letter: "C", text: "电机电磁转矩波动 buzz" },
+                { letter: "D", text: "排气管爆震 rattle" }
+            ],
+            correct: "A",
+            explanation: "🎓 混动系统启停瞬间，扭矩冲击导致悬置系统吸收不完美 → clunk + 抖动。这是混动NVH标定的难点，也是“混动式打招呼”👋"
+        }
+    ];
+
+    const totalQuestions = QUIZ_DATA.length;
+    document.getElementById('totalCount').innerText = totalQuestions;
+
+    // 存储每道题用户的选择（字母）
+    let userAnswers = new Array(totalQuestions).fill(null);
+    // 存储每道题的反馈DOM元素引用 (动态渲染时构建)
+    let feedbackElements = [];
+
+    // 全局容器
+    const quizContainer = document.getElementById('quizContainer');
+    const scoreSpan = document.getElementById('scoreCount');
+    const resetBtn = document.getElementById('resetQuizBtn');
+
+    // 计算当前得分并更新显示
+    function computeScore() {
+        let correctCount = 0;
+        for (let i = 0; i < totalQuestions; i++) {
+            if (userAnswers[i] && userAnswers[i] === QUIZ_DATA[i].correct) {
+                correctCount++;
+            }
+        }
+        scoreSpan.innerText = correctCount;
+        return correctCount;
+    }
+
+    // 更新某一个题目的反馈UI (根据当前选中)
+    function updateSingleFeedback(questionIdx, selectedLetter) {
+        const feedbackDiv = feedbackElements[questionIdx];
+        if (!feedbackDiv) return;
+        const question = QUIZ_DATA[questionIdx];
+        const isCorrect = (selectedLetter && selectedLetter === question.correct);
+        // 清空样式，重新加
+        feedbackDiv.className = 'feedback';
+        if (selectedLetter === null) {
+            // 没有选择: 显示提示引导
+            feedbackDiv.innerHTML = `<i>🤔 还没有选择答案～ 点击选项，解锁NVH小课堂！</i>`;
+            feedbackDiv.classList.remove('correct', 'wrong');
+            return;
+        }
+        
+        if (isCorrect) {
+            feedbackDiv.classList.add('correct');
+            feedbackDiv.innerHTML = `<i>✅ 漂亮！回答正确！</i><br>📖 ${question.explanation}`;
+        } else {
+            const correctLetter = question.correct;
+            const correctText = question.options.find(opt => opt.letter === correctLetter)?.text || correctLetter;
+            feedbackDiv.classList.add('wrong');
+            feedbackDiv.innerHTML = `<i>❌ 哎呀不对！</i> 正确答案是 <strong>${correctLetter}. ${correctText}</strong><br>📚 ${question.explanation}`;
+        }
+    }
+
+    // 全局刷新所有题目的反馈（例如重置时批量刷新）
+    function refreshAllFeedbacks() {
+        for (let i = 0; i < totalQuestions; i++) {
+            updateSingleFeedback(i, userAnswers[i]);
+        }
+    }
+
+    // 监听选项变化
+    function attachRadioListeners() {
+        for (let i = 0; i < totalQuestions; i++) {
+            const radios = document.querySelectorAll(`input[name="q_${i}"]`);
+            radios.forEach(radio => {
+                radio.removeEventListener('change', handleRadioChange);
+                radio.addEventListener('change', handleRadioChange);
+            });
+        }
+    }
+
+    // 统一的change处理
+    function handleRadioChange(event) {
+        const radio = event.target;
+        const nameAttr = radio.getAttribute('name'); // q_0, q_1...
+        if (!nameAttr) return;
+        const idx = parseInt(nameAttr.split('_')[1], 10);
+        const selectedVal = radio.value;
+        // 更新存储
+        userAnswers[idx] = selectedVal;
+        // 更新该题反馈
+        updateSingleFeedback(idx, selectedVal);
+        // 重新计算总分并刷新显示
+        computeScore();
+    }
+
+    // 重置全部
+    function resetQuiz() {
+        // 重置存储
+        userAnswers.fill(null);
+        // 清除所有radio选中状态
+        for (let i = 0; i < totalQuestions; i++) {
+            const radios = document.querySelectorAll(`input[name="q_${i}"]`);
+            radios.forEach(radio => {
+                radio.checked = false;
+            });
+        }
+        // 刷新所有反馈为空
+        for (let i = 0; i < totalQuestions; i++) {
+            updateSingleFeedback(i, null);
+        }
+        // 得分归零
+        computeScore();
+    }
+
+    // 动态渲染所有题目卡片
+    function renderQuiz() {
+        quizContainer.innerHTML = '';
+        feedbackElements = [];
+        for (let idx = 0; idx < QUIZ_DATA.length; idx++) {
+            const q = QUIZ_DATA[idx];
+            // 卡片主体
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            // 头部
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'question-title';
+            titleDiv.innerHTML = `
+                <div class="q-num">${idx+1}</div>
+                <div class="q-text">${q.text}</div>
+            `;
+            card.appendChild(titleDiv);
+            
+            // 选项区域
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            q.options.forEach(opt => {
+                const optionWrap = document.createElement('label');
+                optionWrap.className = 'option';
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `q_${idx}`;
+                radio.value = opt.letter;
+                // 若已有存储值，回显选中 (reset时均为null)
+                if (userAnswers[idx] === opt.letter) {
+                    radio.checked = true;
+                }
+                const spanText = document.createElement('span');
+                spanText.className = 'option-text';
+                spanText.innerText = `${opt.letter}. ${opt.text}`;
+                optionWrap.appendChild(radio);
+                optionWrap.appendChild(spanText);
+                optionsDiv.appendChild(optionWrap);
+            });
+            card.appendChild(optionsDiv);
+            
+            // 反馈区域
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = 'feedback';
+            // 初始化显示未选择的内容（如果有预选答案就显示对应反馈，但重置后一般无预选）
+            if (userAnswers[idx]) {
+                // 预填反馈
+                const isCorrect = (userAnswers[idx] === q.correct);
+                if (isCorrect) {
+                    feedbackDiv.classList.add('correct');
+                    feedbackDiv.innerHTML = `<i>✅ 正确！</i><br>📖 ${q.explanation}`;
+                } else {
+                    const correctLetter = q.correct;
+                    const correctText = q.options.find(opt => opt.letter === correctLetter)?.text || correctLetter;
+                    feedbackDiv.classList.add('wrong');
+                    feedbackDiv.innerHTML = `<i>❌ 不对！</i> 正确答案是 <strong>${correctLetter}. ${correctText}</strong><br>📚 ${q.explanation}`;
+                }
+            } else {
+                feedbackDiv.innerHTML = `<i>🤓 点击任一选项，立刻涨知识～</i>`;
+            }
+            card.appendChild(feedbackDiv);
+            quizContainer.appendChild(card);
+            feedbackElements.push(feedbackDiv);
+        }
+        
+        // 附加监听器
+        attachRadioListeners();
+        
+        // 如果存在之前遗留但未触发change的存储值，同步反馈
+        for (let i = 0; i < totalQuestions; i++) {
+            if (userAnswers[i]) {
+                updateSingleFeedback(i, userAnswers[i]);
+            } else {
+                updateSingleFeedback(i, null);
+            }
+        }
+        computeScore();
+    }
+
+    // 初始化 (并且重置时重新渲染保留结构, 但reset已经有了重置逻辑, 为了风格统一，直接reset调用无需重新渲染，但重置时要清除选择且更新反馈)
+    // 更稳健: 重置函数不重新渲染整个dom，而是清空所有radio+重置存储+刷新反馈，性能更好。
+    // 但为了避免第一次加载时额外bug，渲染的时候会创建。重置按钮调用resetQuiz逻辑。
+    // 但reset需要清除所有radio选中 + 存储空 + 更新反馈
+    // 重新实现resetQuiz避免重新渲染，因为重新渲染会丢失之前存储但已经OK
+    // 不过resetQuiz直接作用于当前DOM，没问题。
+    // 但注意用户可能按重置后，还要让所有反馈变成“未选择”状态。
+    // 覆盖一下reset方法增强:
+    function enhancedReset() {
+        // 清空存储
+        for (let i = 0; i < totalQuestions; i++) {
+            userAnswers[i] = null;
+            const radios = document.querySelectorAll(`input[name="q_${i}"]`);
+            radios.forEach(radio => radio.checked = false);
+            // 更新对应反馈UI
+            const fb = feedbackElements[i];
+            if (fb) {
+                fb.className = 'feedback';
+                fb.innerHTML = `<i>🤓 点击任一选项，立刻涨知识～</i>`;
+            }
+        }
+        computeScore(); // 总分0
+    }
+    
+    // 初次渲染
+    renderQuiz();
+    
+    // 绑定重置按钮 (覆盖原有重置)
+    const resetOriginal = document.getElementById('resetQuizBtn');
+    // 替换事件
+    resetOriginal.onclick = () => {
+        enhancedReset();
+    };
+    
+    // 补充：如果存在动态渲染时已经有的监听器，但在重置时候需要保留每个radio的change能力 (依旧)
+    // 附加额外确保所有feedbackElements指向刷新后正确。由于render已经重建了数组，重置时也是利用新数组，good
+    // 但再重新调用 enhancedReset 里面用到 feedbackElements 需要在每次渲染后重新获取吗？render已经赋值feedbackElements全局，增强重置直接用。
+    // 同时确保得分刷新
+    window.computeScore = computeScore;
+    
+    // 动态监听外部可能发生的变化，确保完美
+    // 初次加载后手动computeScore显示初始0分
+    setTimeout(() => {
+        computeScore();
+    }, 10);
+</script>
+</body>
+</html>
